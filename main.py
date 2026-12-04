@@ -5,6 +5,10 @@ Reads a snapshot JSON, ranks eligible games (visits < 25000) by the estimated
 probability of breaking out (>= 100000 visits within 30 days), and writes
 {"ranked": [...]}.
 
+Model: histogram gradient-boosting ensemble (3 seeds) over 22 traffic and
+engagement features, with an empty-week gate and an nDCG-shaped list-length
+policy. Inference is stdlib-only; weights ship in weights.json (see train.py).
+
 Usage:
     python3 main.py <input_file> [output_file]
     python3 main.py            # batch: MAKEFUN_INPUT_DIR/*.in -> MAKEFUN_OUTPUT_DIR/*.out
@@ -45,10 +49,10 @@ def _slope(ys):
     sxy = 0.0
     for i, y in enumerate(ys):
         sxy += i * y
-    den = n * sxx - sx * sx
-    if den == 0:
+    denominator = n * sxx - sx * sx
+    if denominator == 0:
         return 0.0
-    return (n * sxy - sx * sy) / den
+    return (n * sxy - sx * sy) / denominator
 
 
 def game_features(game):
